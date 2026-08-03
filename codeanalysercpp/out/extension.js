@@ -97,13 +97,17 @@ async function analyzeActiveFile() {
 function applyFindings(document, findings) {
     const diagnosticEntries = [];
     for (const finding of findings) {
+        // Валидация: line должен быть конечным числом (1-based)
+        if (!Number.isFinite(finding.line)) {
+            continue;
+        }
         const severity = finding.severity === 'error'
             ? vscode.DiagnosticSeverity.Error
             : finding.severity === 'warning'
                 ? vscode.DiagnosticSeverity.Warning
                 : vscode.DiagnosticSeverity.Information;
         // Строка 1-based из сервера -> позиция 0-based в VS Code
-        const lineIndex = Math.max(0, finding.line - 1);
+        const lineIndex = Math.max(0, Math.floor(finding.line) - 1);
         const line = document.lineAt(Math.min(lineIndex, document.lineCount - 1));
         const range = new vscode.Range(line.range.start, line.range.end);
         const diagnostic = new vscode.Diagnostic(range, finding.message, severity);
