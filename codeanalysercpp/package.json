@@ -9,9 +9,47 @@
   "categories": [
     "Other"
   ],
-  "activationEvents": [],
+  "activationEvents": [
+    "onView:codeanalysercpp.dashboard"
+  ],
   "main": "./out/extension.js",
   "contributes": {
+      "commands": [
+          {
+              "command": "codeanalysercpp.analyzeFile",
+              "title": "CodeAnalyserCPP: Analyze Current File",
+              "icon": "$(sparkle)"
+          },
+          {
+              "command": "codeanalysercpp.analyzeFile.quickFix",
+              "title": "Analyze in CodeAnalyserCPP"
+          }
+      ],
+      "menus": {
+          "editor/context": [
+              {
+                  "command": "codeanalysercpp.analyzeFile.quickFix",
+                  "when": "editorTextFocus"
+              }
+          ],
+          "view/item/context": [
+              {
+                  "command": "codeanalysercpp.analyzeFile",
+                  "when": "view == codeanalysercpp.dashboard && viewItem == projectAnalysis",
+                  "group": "inline"
+              }
+          ]
+      },
+      "configuration": {
+          "title": "CodeAnalyserCPP",
+          "properties": {
+              "codeanalysercpp.serverUrl": {
+                  "type": "string",
+                  "default": "http://localhost:5252",
+                  "description": "URL of the C++ analysis server"
+              }
+          }
+      },
       "viewsContainers": {
           "activitybar": [
               {
