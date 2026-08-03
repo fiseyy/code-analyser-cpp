@@ -10,7 +10,10 @@
     "Other"
   ],
   "activationEvents": [
-    "onView:codeanalysercpp.dashboard"
+    "onView:codeanalysercpp.dashboard",
+    "onLanguage:cpp",
+    "onLanguage:c",
+    "onLanguage:cuda-cpp"
   ],
   "main": "./out/extension.js",
   "contributes": {

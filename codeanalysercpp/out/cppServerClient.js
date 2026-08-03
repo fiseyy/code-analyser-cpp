@@ -36,20 +36,20 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.CppServerClient = void 0;
 const vscode = __importStar(require("vscode"));
 /**
- * Клиент для взаимодействия с локальным C++ сервером анализа.
+ * Клиент для взаимодействия с локальным сервером анализа.
  */
 class CppServerClient {
-    uri;
+    baseUrl;
     constructor(serverUrl) {
-        this.uri = vscode.Uri.parse(serverUrl);
+        // Нормализуем: убираем хвостовой слэш один раз в конструкторе.
+        this.baseUrl = vscode.Uri.parse(serverUrl).toString().replace(/\/+$/, '');
     }
     /**
-     * Отправляет содержимое файла на сервер и возвращает замечания.
+     * Отправляет содержимое файла на сервер и возвращает результат анализа.
      * @throws Error если сервер недоступен или вернул ошибку.
      */
     async analyze(request) {
-        const url = `${this.uri.toString().replace(/\/$/, '')}/analyze`;
-        const response = await fetch(url, {
+        const response = await fetch(`${this.baseUrl}/analyze`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json'
@@ -64,7 +64,29 @@ class CppServerClient {
         if (!data || !Array.isArray(data.findings)) {
             throw new Error('Invalid response format from server: missing "findings" array');
         }
-        return data;
+        // Сервер может не прислать functions/summary (неподдерживаемый язык) —
+        // подставляем безопасные значения по умолчанию, чтобы UI не падал.
+        return {
+            findings: data.findings,
+            functions: Array.isArray(data.functions) ? data.functions : [],
+            summary: data.summary ?? {
+                functionCount: 0,
+                findingCount: data.findings.length,
+                hotspots: [],
+                parser: 'unknown'
+            }
+        };
+    }
+    /**
+     * Проверяет доступность сервера и возвращает имя активного предиктора.
+     * @throws Error если сервер недоступен.
+     */
+    async health() {
+        const response = await fetch(`${this.baseUrl}/health`, { method: 'GET' });
+        if (!response.ok) {
+            throw new Error(`Health check failed with ${response.status}`);
+        }
+        return (await response.json());
     }
 }
 exports.CppServerClient = CppServerClient;
